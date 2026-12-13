@@ -1,10 +1,15 @@
-import { awscdk, javascript } from 'projen';
+import { awscdk, github, javascript } from 'projen';
 const project = new awscdk.AwsCdkConstructLibrary({
   author: 'Kazuho CryerShinozuka',
   authorAddress: 'malaysia.cryer@gmail.com',
   cdkVersion: '2.150.0',
   defaultReleaseBranch: 'main',
-  jsiiVersion: '~5.8.0',
+  githubOptions: {
+    pullRequestLintOptions: {
+      trigger: github.PullRequestLintTrigger.PULL_REQUEST,
+    },
+  },
+  jsiiVersion: '~6.0.0',
   name: 'cdk-iot-core-certificates-v3',
   packageManager: javascript.NodePackageManager.YARN_CLASSIC,
   projenrcTs: true,
@@ -20,7 +25,7 @@ const project = new awscdk.AwsCdkConstructLibrary({
   releaseToNpm: true,
   packageName: 'cdk-iot-core-certificates-v3',
   npmTrustedPublishing: true,
-  workflowNodeVersion: '24',
+  workflowNodeVersion: '26',
   publishToPypi: {
     distName: 'cdk-iot-core-certificates-v3',
     module: 'cdk_iot_core_certificates_v3',
