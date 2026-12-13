@@ -4,6 +4,8 @@
 
 ### ThingWithCert <a name="ThingWithCert" id="cdk-iot-core-certificates-v3.ThingWithCert"></a>
 
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
 A CDK Construct for creating an AWS IoT Core thing with a certificate.
 
 #### Initializers <a name="Initializers" id="cdk-iot-core-certificates-v3.ThingWithCert.Initializer"></a>
