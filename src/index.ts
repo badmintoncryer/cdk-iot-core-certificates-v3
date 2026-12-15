@@ -81,12 +81,25 @@ export class ThingWithCert extends Construct {
     role.addToPolicy(
       new iam.PolicyStatement({
         resources: ['*'],
-        actions: ['iot:*'],
+        actions: [
+          'iot:CreateThing',
+          'iot:DeleteThing',
+          'iot:ListThingPrincipals',
+          'iot:AttachThingPrincipal',
+          'iot:DetachThingPrincipal',
+          'iot:CreateKeysAndCertificate',
+          'iot:UpdateCertificate',
+          'iot:DeleteCertificate',
+          'iot:CreatePolicy',
+          'iot:DeletePolicy',
+          'iot:AttachPrincipalPolicy',
+          'iot:DetachPrincipalPolicy',
+        ],
       }),
     );
 
     const onEventHandler = new lambda.Function(this, 'LambdaFunction', {
-      runtime: new lambda.Runtime('nodejs22.x', lambda.RuntimeFamily.NODEJS),
+      runtime: new lambda.Runtime('nodejs24.x', lambda.RuntimeFamily.NODEJS),
       code: lambda.Code.fromAsset(join(__dirname, '../lambda/build')),
       handler: 'index.handler',
       timeout: Duration.seconds(10),

@@ -26,9 +26,9 @@
     "stripInternal": false,
     "target": "ES2022",
     "types": [
+      "aws-lambda",
       "jest",
-      "node",
-      "aws-lambda"
+      "node"
     ],
     "skipLibCheck": true
   },

@@ -234,7 +234,20 @@
                                   "Resource": "arn:aws:logs:*:*:*"
                                 },
                                 {
-                                  "Action": "iot:*",
+                                  "Action": [
+                                    "iot:AttachPrincipalPolicy",
+                                    "iot:AttachThingPrincipal",
+                                    "iot:CreateKeysAndCertificate",
+                                    "iot:CreatePolicy",
+                                    "iot:CreateThing",
+                                    "iot:DeleteCertificate",
+                                    "iot:DeletePolicy",
+                                    "iot:DeleteThing",
+                                    "iot:DetachPrincipalPolicy",
+                                    "iot:DetachThingPrincipal",
+                                    "iot:ListThingPrincipals",
+                                    "iot:UpdateCertificate"
+                                  ],
                                   "Effect": "Allow",
                                   "Resource": "*"
                                 }
@@ -306,7 +319,7 @@
                           "s3Bucket": {
                             "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
                           },
-                          "s3Key": "c6d9a433c8a55cca2e1d629d171bc4fd6162a4f9c53c205685778d220e60e679.zip"
+                          "s3Key": "4b8af5bcb334b137b903d15251c495878874f397bddb75151a973cd885f31011.zip"
                         },
                         "handler": "index.handler",
                         "role": {
@@ -315,7 +328,7 @@
                             "Arn"
                           ]
                         },
-                        "runtime": "nodejs22.x",
+                        "runtime": "nodejs24.x",
                         "timeout": 10
                       }
                     },
@@ -671,7 +684,7 @@
                               "s3Bucket": {
                                 "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
                               },
-                              "s3Key": "4c0f7bf9173df1c120604820692548150b09e29f6fba95f38b11caa17c9696bb.zip"
+                              "s3Key": "5282dd8834f72989d02d8e1285759607802733a5bc576f84714b2e486d797fef.zip"
                             },
                             "description": "/opt/awscli/aws"
                           }
@@ -774,7 +787,7 @@
             },
             "constructInfo": {
               "fqn": "constructs.Construct",
-              "version": "10.0.5"
+              "version": "10.5.1"
             }
           },
           "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a": {
@@ -917,7 +930,7 @@
             },
             "constructInfo": {
               "fqn": "constructs.Construct",
-              "version": "10.0.5"
+              "version": "10.5.1"
             }
           },
           "Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C": {
@@ -1210,7 +1223,7 @@
             },
             "constructInfo": {
               "fqn": "constructs.Construct",
-              "version": "10.0.5"
+              "version": "10.5.1"
             }
           },
           "BootstrapVersion": {
@@ -1248,7 +1261,7 @@
                 "path": "IntegTest/DefaultTest/Default",
                 "constructInfo": {
                   "fqn": "constructs.Construct",
-                  "version": "10.0.5"
+                  "version": "10.5.1"
                 }
               },
               "DeployAssert": {
@@ -1268,7 +1281,7 @@
                             "path": "IntegTest/DefaultTest/DeployAssert/AwsApiCallS3getObject8d4cace221a89f6f0869a920472cb838/SdkProvider/AssertionsProvider",
                             "constructInfo": {
                               "fqn": "constructs.Construct",
-                              "version": "10.0.5"
+                              "version": "10.5.1"
                             }
                           }
                         },
@@ -1308,7 +1321,7 @@
                                 "path": "IntegTest/DefaultTest/DeployAssert/AwsApiCallS3getObject8d4cace221a89f6f0869a920472cb838/WaitFor/IsCompleteProvider/AssertionsProvider",
                                 "constructInfo": {
                                   "fqn": "constructs.Construct",
-                                  "version": "10.0.5"
+                                  "version": "10.5.1"
                                 }
                               },
                               "Invoke": {
@@ -1334,7 +1347,7 @@
                                 "path": "IntegTest/DefaultTest/DeployAssert/AwsApiCallS3getObject8d4cace221a89f6f0869a920472cb838/WaitFor/TimeoutProvider/AssertionsProvider",
                                 "constructInfo": {
                                   "fqn": "constructs.Construct",
-                                  "version": "10.0.5"
+                                  "version": "10.5.1"
                                 }
                               },
                               "Invoke": {
@@ -1410,7 +1423,7 @@
                     },
                     "constructInfo": {
                       "fqn": "constructs.Construct",
-                      "version": "10.0.5"
+                      "version": "10.5.1"
                     }
                   },
                   "LatestNodeRuntimeMap": {
@@ -1452,7 +1465,7 @@
                     },
                     "constructInfo": {
                       "fqn": "constructs.Construct",
-                      "version": "10.0.5"
+                      "version": "10.5.1"
                     }
                   },
                   "SingletonFunction5c1898e096fb4e3e95d5f6c67f3ce41a": {
@@ -1486,7 +1499,7 @@
                     },
                     "constructInfo": {
                       "fqn": "constructs.Construct",
-                      "version": "10.0.5"
+                      "version": "10.5.1"
                     }
                   },
                   "AwsApiCallS3getObject3a18bd8365b48515822fa908297eb2d0": {
@@ -1502,7 +1515,7 @@
                             "path": "IntegTest/DefaultTest/DeployAssert/AwsApiCallS3getObject3a18bd8365b48515822fa908297eb2d0/SdkProvider/AssertionsProvider",
                             "constructInfo": {
                               "fqn": "constructs.Construct",
-                              "version": "10.0.5"
+                              "version": "10.5.1"
                             }
                           }
                         },
@@ -1542,7 +1555,7 @@
                                 "path": "IntegTest/DefaultTest/DeployAssert/AwsApiCallS3getObject3a18bd8365b48515822fa908297eb2d0/WaitFor/IsCompleteProvider/AssertionsProvider",
                                 "constructInfo": {
                                   "fqn": "constructs.Construct",
-                                  "version": "10.0.5"
+                                  "version": "10.5.1"
                                 }
                               },
                               "Invoke": {
@@ -1568,7 +1581,7 @@
                                 "path": "IntegTest/DefaultTest/DeployAssert/AwsApiCallS3getObject3a18bd8365b48515822fa908297eb2d0/WaitFor/TimeoutProvider/AssertionsProvider",
                                 "constructInfo": {
                                   "fqn": "constructs.Construct",
-                                  "version": "10.0.5"
+                                  "version": "10.5.1"
                                 }
                               },
                               "Invoke": {
@@ -1652,7 +1665,7 @@
         "path": "Tree",
         "constructInfo": {
           "fqn": "constructs.Construct",
-          "version": "10.0.5"
+          "version": "10.5.1"
         }
       }
     },

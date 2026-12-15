@@ -186,7 +186,20 @@
        "Resource": "arn:aws:logs:*:*:*"
       },
       {
-       "Action": "iot:*",
+       "Action": [
+        "iot:AttachPrincipalPolicy",
+        "iot:AttachThingPrincipal",
+        "iot:CreateKeysAndCertificate",
+        "iot:CreatePolicy",
+        "iot:CreateThing",
+        "iot:DeleteCertificate",
+        "iot:DeletePolicy",
+        "iot:DeleteThing",
+        "iot:DetachPrincipalPolicy",
+        "iot:DetachThingPrincipal",
+        "iot:ListThingPrincipals",
+        "iot:UpdateCertificate"
+       ],
        "Effect": "Allow",
        "Resource": "*"
       }
@@ -208,7 +221,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "c6d9a433c8a55cca2e1d629d171bc4fd6162a4f9c53c205685778d220e60e679.zip"
+     "S3Key": "4b8af5bcb334b137b903d15251c495878874f397bddb75151a973cd885f31011.zip"
     },
     "Handler": "index.handler",
     "Role": {
@@ -217,7 +230,7 @@
       "Arn"
      ]
     },
-    "Runtime": "nodejs22.x",
+    "Runtime": "nodejs24.x",
     "Timeout": 10
    },
    "DependsOn": [
@@ -409,7 +422,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "4c0f7bf9173df1c120604820692548150b09e29f6fba95f38b11caa17c9696bb.zip"
+     "S3Key": "5282dd8834f72989d02d8e1285759607802733a5bc576f84714b2e486d797fef.zip"
     },
     "Description": "/opt/awscli/aws"
    }
