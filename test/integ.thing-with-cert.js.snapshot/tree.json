@@ -319,7 +319,7 @@
                           "s3Bucket": {
                             "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
                           },
-                          "s3Key": "4b8af5bcb334b137b903d15251c495878874f397bddb75151a973cd885f31011.zip"
+                          "s3Key": "e2ab77865e10ede0416223df4fd28c9e30c47fbf267f3ece3b37485d0e433507.zip"
                         },
                         "handler": "index.handler",
                         "role": {
@@ -564,6 +564,32 @@
                         },
                         "constructInfo": {
                           "fqn": "aws-cdk-lib.aws_lambda.CfnFunction",
+                          "version": "2.150.0"
+                        }
+                      },
+                      "LogRetention": {
+                        "id": "LogRetention",
+                        "path": "ThingWithCertIntegTestStack/ThingWithCert/lambdaProvider/framework-onEvent/LogRetention",
+                        "children": {
+                          "Resource": {
+                            "id": "Resource",
+                            "path": "ThingWithCertIntegTestStack/ThingWithCert/lambdaProvider/framework-onEvent/LogRetention/Resource",
+                            "constructInfo": {
+                              "fqn": "aws-cdk-lib.CfnResource",
+                              "version": "2.150.0"
+                            }
+                          }
+                        },
+                        "constructInfo": {
+                          "fqn": "aws-cdk-lib.aws_logs.LogRetention",
+                          "version": "2.150.0"
+                        }
+                      },
+                      "LogGroup": {
+                        "id": "LogGroup",
+                        "path": "ThingWithCertIntegTestStack/ThingWithCert/lambdaProvider/framework-onEvent/LogGroup",
+                        "constructInfo": {
+                          "fqn": "aws-cdk-lib.Resource",
                           "version": "2.150.0"
                         }
                       }
@@ -1187,22 +1213,6 @@
           "CertId": {
             "id": "CertId",
             "path": "ThingWithCertIntegTestStack/CertId",
-            "constructInfo": {
-              "fqn": "aws-cdk-lib.CfnOutput",
-              "version": "2.150.0"
-            }
-          },
-          "CertPem": {
-            "id": "CertPem",
-            "path": "ThingWithCertIntegTestStack/CertPem",
-            "constructInfo": {
-              "fqn": "aws-cdk-lib.CfnOutput",
-              "version": "2.150.0"
-            }
-          },
-          "PrivKey": {
-            "id": "PrivKey",
-            "path": "ThingWithCertIntegTestStack/PrivKey",
             "constructInfo": {
               "fqn": "aws-cdk-lib.CfnOutput",
               "version": "2.150.0"

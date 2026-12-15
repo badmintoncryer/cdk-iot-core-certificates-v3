@@ -28,14 +28,6 @@ new CfnOutput(stack, 'CertId', {
   value: thingWithCert.certId,
 });
 
-new CfnOutput(stack, 'CertPem', {
-  value: thingWithCert.certPem,
-});
-
-new CfnOutput(stack, 'PrivKey', {
-  value: thingWithCert.privKey,
-});
-
 const integ = new IntegTest(app, 'IntegTest', {
   testCases: [stack],
 });

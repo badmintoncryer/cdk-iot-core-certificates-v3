@@ -47,6 +47,8 @@ const { thingArn, certId, certPem, privKey } = new ThingWithCert(this, 'MyThing'
 
 Changing `thingName` creates a new thing, certificate and policy, and the old ones are deleted. Because the private key can only be read when the certificate is created, the new certificate and private key replace the old values.
 
+The custom resource returns its values with `NoEcho`, so the private key is not written to the custom resource logs. As a side effect, `certPem`, `privKey`, `certId` and `thingArn` show as `****` when you put them in a `CfnOutput`; they still work as values for other resources.
+
 If you want to create multiple things and save certificates and private keys to the same bucket, you should not use `saveFileBucket` prop and save them at once by `BucketDeployment` construct.
 
 This is because the each `saveFileBucket` prop will share a custom resource for each thing, which will cause the deployment to fail.

@@ -16,6 +16,11 @@ const thingHandler = thingAdaptor(iotAdaptor(new IoT()));
 interface OnEventResponse {
   PhysicalResourceId: string;
   Data?: Record<string, string>;
+  /**
+   * Redacts `Data` from the provider framework logs and masks it in CloudFormation,
+   * because it contains the private key.
+   */
+  NoEcho?: boolean;
 }
 
 const createThing = async (thingName: string): Promise<OnEventResponse> => {
@@ -29,6 +34,7 @@ const createThing = async (thingName: string): Promise<OnEventResponse> => {
       certPem,
       privKey,
     },
+    NoEcho: true,
   };
 };
 

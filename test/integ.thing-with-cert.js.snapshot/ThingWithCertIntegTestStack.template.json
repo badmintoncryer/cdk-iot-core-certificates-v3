@@ -221,7 +221,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "4b8af5bcb334b137b903d15251c495878874f397bddb75151a973cd885f31011.zip"
+     "S3Key": "e2ab77865e10ede0416223df4fd28c9e30c47fbf267f3ece3b37485d0e433507.zip"
     },
     "Handler": "index.handler",
     "Role": {
@@ -376,6 +376,29 @@
     "ThingWithCertlambdaProviderframeworkonEventServiceRoleDefaultPolicyC133ABFF",
     "ThingWithCertlambdaProviderframeworkonEventServiceRole95EF1588"
    ]
+  },
+  "ThingWithCertlambdaProviderframeworkonEventLogRetentionE1315A18": {
+   "Type": "Custom::LogRetention",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+      "Arn"
+     ]
+    },
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "ThingWithCertlambdaProviderframeworkonEvent497EC884"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 1
+   }
   },
   "ThingWithCertlambdaCustomResource28E12CE8": {
    "Type": "AWS::CloudFormation::CustomResource",
@@ -859,22 +882,6 @@
     "Fn::GetAtt": [
      "ThingWithCertlambdaCustomResource28E12CE8",
      "certId"
-    ]
-   }
-  },
-  "CertPem": {
-   "Value": {
-    "Fn::GetAtt": [
-     "ThingWithCertlambdaCustomResource28E12CE8",
-     "certPem"
-    ]
-   }
-  },
-  "PrivKey": {
-   "Value": {
-    "Fn::GetAtt": [
-     "ThingWithCertlambdaCustomResource28E12CE8",
-     "privKey"
     ]
    }
   },
