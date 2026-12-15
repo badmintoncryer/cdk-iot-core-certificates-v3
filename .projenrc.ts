@@ -16,9 +16,11 @@ const project = new awscdk.AwsCdkConstructLibrary({
   repositoryUrl: 'https://github.com/badmintoncryer/cdk-iot-core-certificates-v3.git',
   keywords: ['aws', 'cdk', 'iot', 'aws-cdk'],
   gitignore: ['*.js', '*.d.ts', '!test/.*.snapshot/**/*', '.tmp'],
-  deps: ['@aws-sdk/client-iot'],
   description: 'CDK Construct for AWS IoT Core certificates and things',
   devDeps: [
+    // Used only by the Lambda handler unit tests; the handler is bundled separately under lambda/.
+    '@aws-sdk/client-iot',
+    '@types/aws-lambda',
     '@aws-cdk/integ-runner@2.150.0-alpha.0',
     '@aws-cdk/integ-tests-alpha@2.150.0-alpha.0',
   ],
@@ -31,8 +33,9 @@ const project = new awscdk.AwsCdkConstructLibrary({
     module: 'cdk_iot_core_certificates_v3',
     trustedPublishing: true,
   },
-  bundledDeps: ['@aws-sdk/client-iot', '@smithy/smithy-client', 'aws-lambda', '@types/aws-lambda'],
 });
+// Ship only the bundled Lambda code, not the Lambda sources or its node_modules.
+project.npmignore?.addPatterns('/lambda/*', '!/lambda/build/');
 project.projectBuild.compileTask.prependExec('npm ci && npm run build', {
   cwd: 'lambda',
 });

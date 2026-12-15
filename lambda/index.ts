@@ -1,8 +1,5 @@
 import { IoT } from '@aws-sdk/client-iot';
-import { ServiceException } from '@smithy/smithy-client';
 import {
-  CloudFormationCustomResourceSuccessResponse as Success,
-  CloudFormationCustomResourceFailedResponse as Failure,
   CloudFormationCustomResourceEvent as Event,
 } from 'aws-lambda';
 import { iotAdaptor } from './adapters/iot';
@@ -10,59 +7,50 @@ import { thingAdaptor } from './adapters/thing';
 
 const thingHandler = thingAdaptor(iotAdaptor(new IoT()));
 
-export const handler = async (event: Event): Promise<Success | Failure> => {
-  const { RequestType, LogicalResourceId, RequestId, StackId } = event;
+/**
+ * Response for the CDK custom resource provider framework.
+ *
+ * The provider framework ignores `Status`, so failures must be thrown
+ * instead of being returned. Otherwise CloudFormation treats them as success.
+ */
+interface OnEventResponse {
+  PhysicalResourceId: string;
+  Data?: Record<string, string>;
+}
 
-  try {
-    const thingName = event.ResourceProperties.ThingName;
-    if (RequestType === 'Create') {
-      const { thingArn, certId, certPem, privKey } = await thingHandler.create(thingName);
+const createThing = async (thingName: string): Promise<OnEventResponse> => {
+  const { thingArn, certId, certPem, privKey } = await thingHandler.create(thingName);
 
-      return {
-        Status: 'SUCCESS',
-        PhysicalResourceId: thingArn,
-        LogicalResourceId,
-        RequestId,
-        StackId,
-        Data: {
-          thingArn,
-          certId,
-          certPem,
-          privKey,
-        },
-      };
-    } else if (event.RequestType === 'Delete') {
-      await thingHandler.delete(thingName);
+  return {
+    PhysicalResourceId: thingArn,
+    Data: {
+      thingArn,
+      certId,
+      certPem,
+      privKey,
+    },
+  };
+};
 
-      return {
-        Status: 'SUCCESS',
-        PhysicalResourceId: event.PhysicalResourceId,
-        LogicalResourceId,
-        RequestId,
-        StackId,
-      };
-    } else if (event.RequestType === 'Update') {
-      return {
-        Status: 'SUCCESS',
-        PhysicalResourceId: event.PhysicalResourceId,
-        LogicalResourceId,
-        RequestId,
-        StackId,
-      };
-    } else {
-      throw new Error('Received invalid request type');
+export const handler = async (event: Event): Promise<OnEventResponse> => {
+  const thingName: string = event.ResourceProperties.ThingName;
+
+  switch (event.RequestType) {
+    case 'Create':
+      return createThing(thingName);
+    case 'Update': {
+      const oldThingName: string | undefined = event.OldResourceProperties?.ThingName;
+      if (oldThingName !== thingName) {
+        // Returning a new physical ID makes CloudFormation delete the old thing afterwards.
+        console.info(`Thing name changed from ${oldThingName} to ${thingName}, creating a new thing`);
+        return createThing(thingName);
+      }
+      return { PhysicalResourceId: event.PhysicalResourceId };
     }
-  } catch (err) {
-    const Reason = (err as ServiceException).message;
-
-    return {
-      Status: 'FAILED',
-      Reason,
-      RequestId,
-      StackId,
-      LogicalResourceId,
-      // @ts-ignore
-      PhysicalResourceId: event.PhysicalResourceId || LogicalResourceId,
-    };
+    case 'Delete':
+      await thingHandler.delete(thingName);
+      return { PhysicalResourceId: event.PhysicalResourceId };
+    default:
+      throw new Error('Received invalid request type');
   }
 };

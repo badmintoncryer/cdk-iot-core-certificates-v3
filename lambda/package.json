@@ -10,20 +10,14 @@
     "build": "esbuild index.ts --bundle --outdir=./build --platform=node --external:@aws-sdk/* --loader:.html=text"
   },
   "dependencies": {
-    "@aws-sdk/client-iot": "^3.797.0",
-    "@smithy/smithy-client": "^4.2.0"
+    "@aws-sdk/client-iot": "^3.1190.0"
   },
   "devDependencies": {
-    "@types/aws-lambda": "^8.10.149",
-    "@types/node": "^22.15.2",
-    "aws-sdk": "^2.1692.0",
-    "esbuild": "^0.25.3",
-    "nock": "^14.0.4"
+    "@types/aws-lambda": "^8.10.165",
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.28.2"
   },
   "files": [
     "build/index.js"
-  ],
-  "overrides": {
-    "fast-xml-parser": "^4.5.4"
-  }
+  ]
 }

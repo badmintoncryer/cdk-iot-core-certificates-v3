@@ -1,6 +1,26 @@
 import { IotPort } from '../ports/iot';
 import { ThingPort } from '../ports/thing';
 
+const isNotFound = (err: unknown): boolean =>
+  (err as { name?: string } | undefined)?.name === 'ResourceNotFoundException';
+
+/**
+ * Runs a delete step and treats "already gone" as success,
+ * so that a retried or partial delete does not get stuck.
+ */
+const ignoreNotFound = async (step: () => Promise<unknown>, description: string): Promise<void> => {
+  try {
+    await step();
+    console.info(description);
+  } catch (err) {
+    if (isNotFound(err)) {
+      console.info(`${description} (skipped: not found)`);
+      return;
+    }
+    throw err;
+  }
+};
+
 export const thingAdaptor = (iotAdaptor: IotPort): ThingPort => {
   return {
     create: async (thingName) => {
@@ -31,28 +51,36 @@ export const thingAdaptor = (iotAdaptor: IotPort): ThingPort => {
       };
     },
     delete: async (thingName) => {
-      const { principals } = await iotAdaptor.listThingPrincipals(thingName);
-      for await (const certificateArn of principals!) {
-        await iotAdaptor.detachPrincipalPolicy({
-          policyName: thingName,
-          principal: certificateArn,
-        });
-        console.info(`Policy detached from certificate for ${thingName}`);
-        await iotAdaptor.detachThingPrincipal({
-          principal: certificateArn,
-          thingName: thingName,
-        });
-        console.info(`Certificate detached from thing for ${certificateArn}`);
-        await iotAdaptor.updateCertificateToInactive(certificateArn);
-        console.info(`Certificate marked as inactive for ${certificateArn}`);
-
-        await iotAdaptor.deleteCertificate(certificateArn);
-        console.info(`Certificate deleted from thing for ${certificateArn}`);
-        await iotAdaptor.deleteThing(thingName);
-        console.info(`Thing deleted with name: ${thingName}`);
+      let principals: string[] = [];
+      try {
+        principals = (await iotAdaptor.listThingPrincipals(thingName)).principals ?? [];
+      } catch (err) {
+        if (!isNotFound(err)) throw err;
+        console.info(`Thing ${thingName} not found, skipping certificate cleanup`);
       }
-      await iotAdaptor.deletePolicy(thingName);
-      console.info(`Policy deleted: ${thingName}`);
+
+      for (const certificateArn of principals) {
+        await ignoreNotFound(
+          () => iotAdaptor.detachPrincipalPolicy({ policyName: thingName, principal: certificateArn }),
+          `Policy detached from certificate ${certificateArn}`,
+        );
+        await ignoreNotFound(
+          () => iotAdaptor.detachThingPrincipal({ principal: certificateArn, thingName: thingName }),
+          `Certificate ${certificateArn} detached from thing ${thingName}`,
+        );
+        await ignoreNotFound(
+          () => iotAdaptor.updateCertificateToInactive(certificateArn),
+          `Certificate marked as inactive: ${certificateArn}`,
+        );
+        await ignoreNotFound(
+          () => iotAdaptor.deleteCertificate(certificateArn),
+          `Certificate deleted: ${certificateArn}`,
+        );
+      }
+
+      // Delete the thing once, after all certificates are gone (also when it had none).
+      await ignoreNotFound(() => iotAdaptor.deleteThing(thingName), `Thing deleted: ${thingName}`);
+      await ignoreNotFound(() => iotAdaptor.deletePolicy(thingName), `Policy deleted: ${thingName}`);
     },
   };
 };

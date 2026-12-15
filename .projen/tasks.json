@@ -396,7 +396,7 @@
             "--peer",
             "--no-deprecated",
             "--dep=dev,prod,peer,optional",
-            "--filter=@types/jest,@types/node,eslint-import-resolver-typescript,eslint-plugin-import,jest,jsii-diff,jsii-pacmak,projen,ts-jest,ts-node,typescript,@aws-sdk/client-iot,@smithy/smithy-client,@types/aws-lambda,aws-lambda"
+            "--filter=@aws-sdk/client-iot,@types/aws-lambda,@types/jest,@types/node,eslint-import-resolver-typescript,eslint-plugin-import,jest,jsii-diff,jsii-pacmak,projen,ts-jest,ts-node,typescript"
           ]
         },
         {
@@ -408,7 +408,9 @@
             "upgrade",
             "@aws-cdk/integ-runner",
             "@aws-cdk/integ-tests-alpha",
+            "@aws-sdk/client-iot",
             "@stylistic/eslint-plugin",
+            "@types/aws-lambda",
             "@types/jest",
             "@types/node",
             "@typescript-eslint/eslint-plugin",
@@ -428,10 +430,6 @@
             "ts-jest",
             "ts-node",
             "typescript",
-            "@aws-sdk/client-iot",
-            "@smithy/smithy-client",
-            "@types/aws-lambda",
-            "aws-lambda",
             "aws-cdk-lib",
             "constructs"
           ]
