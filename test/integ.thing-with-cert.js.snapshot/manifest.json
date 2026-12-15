@@ -18,7 +18,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/8ec7325e7a65bbea8288ec5e2c1e5f50fb46163de7921e23f126c8d30f5534db.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/7e4b23ca04f329ccb70abf7d1a29e69e971e01ae7ec07fdc6f7e0a98d566e534.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
@@ -112,6 +112,12 @@
             "data": "ThingWithCertlambdaProviderframeworkonEvent497EC884"
           }
         ],
+        "/ThingWithCertIntegTestStack/ThingWithCert/lambdaProvider/framework-onEvent/LogRetention/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ThingWithCertlambdaProviderframeworkonEventLogRetentionE1315A18"
+          }
+        ],
         "/ThingWithCertIntegTestStack/ThingWithCert/lambdaCustomResource": [
           {
             "type": "aws:cdk:logicalId",
@@ -190,18 +196,6 @@
             "data": "CertId"
           }
         ],
-        "/ThingWithCertIntegTestStack/CertPem": [
-          {
-            "type": "aws:cdk:logicalId",
-            "data": "CertPem"
-          }
-        ],
-        "/ThingWithCertIntegTestStack/PrivKey": [
-          {
-            "type": "aws:cdk:logicalId",
-            "data": "PrivKey"
-          }
-        ],
         "/ThingWithCertIntegTestStack/Exports/Output{\"Ref\":\"SaveFileBucket7DD29263\"}": [
           {
             "type": "aws:cdk:logicalId",
@@ -240,7 +234,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/db86271acf92cd1d8978515cca049d27ca6b6b1b2e660e571981f134e2a8d4b1.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/e9fb44f1337322df3e7d068b68bc8466845adac3658a5b89560006e7e7df9e3d.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [

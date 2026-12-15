@@ -109,6 +109,9 @@ export class ThingWithCert extends Construct {
 
     const { serviceToken } = new Provider(this, 'lambdaProvider', {
       onEventHandler,
+      // Older aws-cdk-lib versions log the raw handler response, which includes the private key.
+      // Keep those logs short-lived; this also expires logs written by earlier versions of this construct.
+      logRetention: logs.RetentionDays.ONE_DAY,
     });
 
     const lambdaCustomResource = new cfn.CfnCustomResource(this, 'lambdaCustomResource', {
