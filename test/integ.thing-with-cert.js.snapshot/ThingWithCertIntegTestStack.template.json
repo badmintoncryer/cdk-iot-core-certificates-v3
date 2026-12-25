@@ -221,7 +221,7 @@
      "S3Bucket": {
       "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
      },
-     "S3Key": "e2ab77865e10ede0416223df4fd28c9e30c47fbf267f3ece3b37485d0e433507.zip"
+     "S3Key": "0eb995a76ee10eadee21ef35ea5032caf1c4d1c84c36bbfa9e986173b9b49f8f.zip"
     },
     "Handler": "index.handler",
     "Role": {
@@ -741,6 +741,425 @@
    "DependsOn": [
     "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRoleDefaultPolicy88902FDF",
     "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265"
+   ]
+  },
+  "ThingWithPolicyLambdaExecutionRoleC8BBC3F6": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  },
+  "ThingWithPolicyLambdaExecutionRoleDefaultPolicy3A2E9DAB": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+       ],
+       "Effect": "Allow",
+       "Resource": "arn:aws:logs:*:*:*"
+      },
+      {
+       "Action": [
+        "iot:AttachPrincipalPolicy",
+        "iot:AttachThingPrincipal",
+        "iot:CreateKeysAndCertificate",
+        "iot:CreatePolicy",
+        "iot:CreateThing",
+        "iot:DeleteCertificate",
+        "iot:DeletePolicy",
+        "iot:DeleteThing",
+        "iot:DetachPrincipalPolicy",
+        "iot:DetachThingPrincipal",
+        "iot:ListThingPrincipals",
+        "iot:UpdateCertificate"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "ThingWithPolicyLambdaExecutionRoleDefaultPolicy3A2E9DAB",
+    "Roles": [
+     {
+      "Ref": "ThingWithPolicyLambdaExecutionRoleC8BBC3F6"
+     }
+    ]
+   }
+  },
+  "ThingWithPolicyLambdaFunction4C76BC0A": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "0eb995a76ee10eadee21ef35ea5032caf1c4d1c84c36bbfa9e986173b9b49f8f.zip"
+    },
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "ThingWithPolicyLambdaExecutionRoleC8BBC3F6",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs24.x",
+    "Timeout": 10
+   },
+   "DependsOn": [
+    "ThingWithPolicyLambdaExecutionRoleDefaultPolicy3A2E9DAB",
+    "ThingWithPolicyLambdaExecutionRoleC8BBC3F6"
+   ]
+  },
+  "ThingWithPolicyLambdaFunctionLogRetentionF6CABBFB": {
+   "Type": "Custom::LogRetention",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+      "Arn"
+     ]
+    },
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "ThingWithPolicyLambdaFunction4C76BC0A"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 1
+   }
+  },
+  "ThingWithPolicylambdaProviderframeworkonEventServiceRoleDF19B2F1": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "ThingWithPolicylambdaProviderframeworkonEventServiceRoleDefaultPolicy2E5F0523": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "lambda:InvokeFunction",
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "ThingWithPolicyLambdaFunction4C76BC0A",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "ThingWithPolicyLambdaFunction4C76BC0A",
+             "Arn"
+            ]
+           },
+           ":*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "ThingWithPolicylambdaProviderframeworkonEventServiceRoleDefaultPolicy2E5F0523",
+    "Roles": [
+     {
+      "Ref": "ThingWithPolicylambdaProviderframeworkonEventServiceRoleDF19B2F1"
+     }
+    ]
+   }
+  },
+  "ThingWithPolicylambdaProviderframeworkonEvent78DF2B4C": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": {
+      "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
+     },
+     "S3Key": "d9861ea7a45affd23e47a614acb2fddc6e45c20a891284c958187dafbf9ee36b.zip"
+    },
+    "Description": "AWS CDK resource provider framework - onEvent (ThingWithCertIntegTestStack/ThingWithPolicy/lambdaProvider)",
+    "Environment": {
+     "Variables": {
+      "USER_ON_EVENT_FUNCTION_ARN": {
+       "Fn::GetAtt": [
+        "ThingWithPolicyLambdaFunction4C76BC0A",
+        "Arn"
+       ]
+      }
+     }
+    },
+    "Handler": "framework.onEvent",
+    "Role": {
+     "Fn::GetAtt": [
+      "ThingWithPolicylambdaProviderframeworkonEventServiceRoleDF19B2F1",
+      "Arn"
+     ]
+    },
+    "Runtime": {
+     "Fn::FindInMap": [
+      "LatestNodeRuntimeMap",
+      {
+       "Ref": "AWS::Region"
+      },
+      "value"
+     ]
+    },
+    "Timeout": 900
+   },
+   "DependsOn": [
+    "ThingWithPolicylambdaProviderframeworkonEventServiceRoleDefaultPolicy2E5F0523",
+    "ThingWithPolicylambdaProviderframeworkonEventServiceRoleDF19B2F1"
+   ]
+  },
+  "ThingWithPolicylambdaProviderframeworkonEventLogRetentionEB9DA36F": {
+   "Type": "Custom::LogRetention",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+      "Arn"
+     ]
+    },
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "ThingWithPolicylambdaProviderframeworkonEvent78DF2B4C"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 1
+   }
+  },
+  "ThingWithPolicylambdaCustomResourceED6DFD99": {
+   "Type": "AWS::CloudFormation::CustomResource",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "ThingWithPolicylambdaProviderframeworkonEvent78DF2B4C",
+      "Arn"
+     ]
+    },
+    "ThingName": "testThingWithPolicy"
+   }
+  },
+  "ThingWithPolicyDevicePolicy071D1994": {
+   "Type": "AWS::IoT::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "iot:Connect",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::Join": [
+         "",
+         [
+          "arn:",
+          {
+           "Ref": "AWS::Partition"
+          },
+          ":iot:",
+          {
+           "Ref": "AWS::Region"
+          },
+          ":",
+          {
+           "Ref": "AWS::AccountId"
+          },
+          ":client/${iot:Connection.Thing.ThingName}"
+         ]
+        ]
+       }
+      },
+      {
+       "Action": [
+        "iot:Publish",
+        "iot:Receive"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::Join": [
+         "",
+         [
+          "arn:",
+          {
+           "Ref": "AWS::Partition"
+          },
+          ":iot:",
+          {
+           "Ref": "AWS::Region"
+          },
+          ":",
+          {
+           "Ref": "AWS::AccountId"
+          },
+          ":topic/things/${iot:Connection.Thing.ThingName}/*"
+         ]
+        ]
+       }
+      },
+      {
+       "Action": "iot:Subscribe",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::Join": [
+         "",
+         [
+          "arn:",
+          {
+           "Ref": "AWS::Partition"
+          },
+          ":iot:",
+          {
+           "Ref": "AWS::Region"
+          },
+          ":",
+          {
+           "Ref": "AWS::AccountId"
+          },
+          ":topicfilter/things/${iot:Connection.Thing.ThingName}/*"
+         ]
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   }
+  },
+  "ThingWithPolicyDevicePolicyAttachment20073AE3": {
+   "Type": "AWS::IoT::PolicyPrincipalAttachment",
+   "Properties": {
+    "PolicyName": {
+     "Ref": "ThingWithPolicyDevicePolicy071D1994"
+    },
+    "Principal": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":iot:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":cert/",
+       {
+        "Fn::GetAtt": [
+         "ThingWithPolicylambdaCustomResourceED6DFD99",
+         "certId"
+        ]
+       }
+      ]
+     ]
+    }
+   }
+  },
+  "ThingWithPolicyRemoveDefaultPolicy8AD4CA66": {
+   "Type": "AWS::CloudFormation::CustomResource",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "ThingWithPolicylambdaProviderframeworkonEvent78DF2B4C",
+      "Arn"
+     ]
+    },
+    "Action": "RemoveDefaultPolicy",
+    "ThingName": "testThingWithPolicy",
+    "CertificateArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":iot:",
+       {
+        "Ref": "AWS::Region"
+       },
+       ":",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":cert/",
+       {
+        "Fn::GetAtt": [
+         "ThingWithPolicylambdaCustomResourceED6DFD99",
+         "certId"
+        ]
+       }
+      ]
+     ]
+    }
+   },
+   "DependsOn": [
+    "ThingWithPolicyDevicePolicyAttachment20073AE3"
    ]
   }
  },

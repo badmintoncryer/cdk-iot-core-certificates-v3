@@ -38,7 +38,35 @@ const createThing = async (thingName: string): Promise<OnEventResponse> => {
   };
 };
 
+/**
+ * Handles the resource that replaces the default policy with a user-defined one.
+ * It is a separate resource so that the thing and certificate resource never gets an update,
+ * which could not return the private key again.
+ */
+const handleRemoveDefaultPolicy = async (event: Event): Promise<OnEventResponse> => {
+  const thingName: string = event.ResourceProperties.ThingName;
+  const certificateArn: string = event.ResourceProperties.CertificateArn;
+  // Keep one physical ID so that a rename updates this resource instead of replacing it.
+  const physicalResourceId = event.RequestType === 'Create' ? `${event.LogicalResourceId}-${event.RequestId}` : event.PhysicalResourceId;
+
+  switch (event.RequestType) {
+    case 'Create':
+    case 'Update':
+      await thingHandler.removeDefaultPolicy(thingName, certificateArn);
+      return { PhysicalResourceId: physicalResourceId };
+    case 'Delete':
+      await thingHandler.restoreDefaultPolicy(thingName, certificateArn);
+      return { PhysicalResourceId: physicalResourceId };
+    default:
+      throw new Error('Received invalid request type');
+  }
+};
+
 export const handler = async (event: Event): Promise<OnEventResponse> => {
+  if (event.ResourceProperties.Action === 'RemoveDefaultPolicy') {
+    return handleRemoveDefaultPolicy(event);
+  }
+
   const thingName: string = event.ResourceProperties.ThingName;
 
   switch (event.RequestType) {

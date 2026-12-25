@@ -49,6 +49,43 @@ Changing `thingName` creates a new thing, certificate and policy, and the old on
 
 The custom resource returns its values with `NoEcho`, so the private key is not written to the custom resource logs. As a side effect, `certPem`, `privKey`, `certId` and `thingArn` show as `****` when you put them in a `CfnOutput`; they still work as values for other resources.
 
+### Restricting the device policy
+
+By default, the certificate gets an AWS IoT policy that allows connecting with any client ID and publishing, subscribing and receiving on any topic. To restrict it, pass `policyDocument`. The construct then attaches your policy to the certificate and removes the default one. You can change the policy later without replacing the certificate, and removing `policyDocument` attaches the default policy again.
+
+The following policy lets a device connect only with its thing name as the client ID, and use only topics under `things/<thing name>/`.
+
+```typescript
+import { Stack } from 'aws-cdk-lib';
+import * as iam from 'aws-cdk-lib/aws-iam';
+import { ThingWithCert } from 'cdk-iot-core-certificates-v3';
+
+const stack = Stack.of(this);
+const thingName = '${iot:Connection.Thing.ThingName}';
+
+new ThingWithCert(this, 'MyThing', {
+  thingName: 'MyThing',
+  policyDocument: new iam.PolicyDocument({
+    statements: [
+      new iam.PolicyStatement({
+        actions: ['iot:Connect'],
+        resources: [stack.formatArn({ service: 'iot', resource: 'client', resourceName: thingName })],
+      }),
+      new iam.PolicyStatement({
+        actions: ['iot:Publish', 'iot:Receive'],
+        resources: [stack.formatArn({ service: 'iot', resource: 'topic', resourceName: `things/${thingName}/*` })],
+      }),
+      new iam.PolicyStatement({
+        actions: ['iot:Subscribe'],
+        resources: [stack.formatArn({ service: 'iot', resource: 'topicfilter', resourceName: `things/${thingName}/*` })],
+      }),
+    ],
+  }),
+});
+```
+
+`${iot:Connection.Thing.ThingName}` is an AWS IoT policy variable. It resolves only when the device connects with its thing name as the client ID.
+
 If you want to create multiple things and save certificates and private keys to the same bucket, you should not use `saveFileBucket` prop and save them at once by `BucketDeployment` construct.
 
 This is because the each `saveFileBucket` prop will share a custom resource for each thing, which will cause the deployment to fail.

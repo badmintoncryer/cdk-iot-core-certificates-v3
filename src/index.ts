@@ -1,7 +1,8 @@
 import { join } from 'node:path';
-import { Duration, ResourceProps } from 'aws-cdk-lib';
+import { Duration, ResourceProps, Stack } from 'aws-cdk-lib';
 import * as cfn from 'aws-cdk-lib/aws-cloudformation';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as iot from 'aws-cdk-lib/aws-iot';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as s3 from 'aws-cdk-lib/aws-s3';
@@ -35,6 +36,17 @@ export interface ThingWithCertProps extends ResourceProps {
    * @default - do not save the files
    */
   readonly saveFileBucket?: s3.IBucket;
+
+  /**
+   * The AWS IoT policy to attach to the certificate.
+   *
+   * When set, it replaces the default policy, and the policy can be changed later
+   * without replacing the certificate. Removing it attaches the default policy again.
+   *
+   * @default - a policy that allows `iot:Connect`, `iot:Publish`, `iot:Subscribe`, `iot:Receive`
+   * and thing shadow operations on all resources
+   */
+  readonly policyDocument?: iam.PolicyDocument;
 }
 
 /**
@@ -65,7 +77,7 @@ export class ThingWithCert extends Construct {
   constructor(scope: Construct, id: string, props: ThingWithCertProps) {
     super(scope, id);
 
-    const { thingName, saveToParamStore, paramPrefix, saveFileBucket } = props;
+    const { thingName, saveToParamStore, paramPrefix, saveFileBucket, policyDocument } = props;
 
     const role = new iam.Role(this, 'LambdaExecutionRole', {
       assumedBy: new iam.CompositePrincipal(new iam.ServicePrincipal('lambda.amazonaws.com')),
@@ -140,6 +152,33 @@ export class ThingWithCert extends Construct {
     this.certId = lambdaCustomResource.getAtt('certId').toString();
     this.certPem = lambdaCustomResource.getAtt('certPem').toString();
     this.privKey = lambdaCustomResource.getAtt('privKey').toString();
+
+    if (policyDocument) {
+      const certificateArn = Stack.of(this).formatArn({
+        service: 'iot',
+        resource: 'cert',
+        resourceName: this.certId,
+      });
+
+      const devicePolicy = new iot.CfnPolicy(this, 'DevicePolicy', {
+        policyDocument,
+      });
+
+      const devicePolicyAttachment = new iot.CfnPolicyPrincipalAttachment(this, 'DevicePolicyAttachment', {
+        policyName: devicePolicy.ref,
+        principal: certificateArn,
+      });
+
+      // A separate resource removes the default policy, so the thing and certificate resource is not updated.
+      const removeDefaultPolicy = new cfn.CfnCustomResource(this, 'RemoveDefaultPolicy', {
+        serviceToken,
+      });
+      removeDefaultPolicy.addPropertyOverride('Action', 'RemoveDefaultPolicy');
+      removeDefaultPolicy.addPropertyOverride('ThingName', thingName);
+      removeDefaultPolicy.addPropertyOverride('CertificateArn', certificateArn);
+      // Attach the new policy before removing the default one, so the device is never left without a policy.
+      removeDefaultPolicy.node.addDependency(devicePolicyAttachment);
+    }
 
     if (saveFileBucket) {
       new s3deploy.BucketDeployment(this, 'SaveFile', {

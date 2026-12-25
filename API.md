@@ -217,6 +217,7 @@ const thingWithCertProps: ThingWithCertProps = { ... }
 | <code><a href="#cdk-iot-core-certificates-v3.ThingWithCertProps.property.region">region</a></code> | <code>string</code> | The AWS region this resource belongs to. |
 | <code><a href="#cdk-iot-core-certificates-v3.ThingWithCertProps.property.thingName">thingName</a></code> | <code>string</code> | The name of the thing. |
 | <code><a href="#cdk-iot-core-certificates-v3.ThingWithCertProps.property.paramPrefix">paramPrefix</a></code> | <code>string</code> | The prefix for the parameter store path. |
+| <code><a href="#cdk-iot-core-certificates-v3.ThingWithCertProps.property.policyDocument">policyDocument</a></code> | <code>aws-cdk-lib.aws_iam.PolicyDocument</code> | The AWS IoT policy to attach to the certificate. |
 | <code><a href="#cdk-iot-core-certificates-v3.ThingWithCertProps.property.saveFileBucket">saveFileBucket</a></code> | <code>aws-cdk-lib.aws_s3.IBucket</code> | The bucket to save the certificate and private key files. |
 | <code><a href="#cdk-iot-core-certificates-v3.ThingWithCertProps.property.saveToParamStore">saveToParamStore</a></code> | <code>boolean</code> | Whether to save the certificate and private key to AWS Systems Manager Parameter Store. |
 
@@ -306,6 +307,22 @@ public readonly paramPrefix: string;
 - *Type:* string
 
 The prefix for the parameter store path.
+
+---
+
+##### `policyDocument`<sup>Optional</sup> <a name="policyDocument" id="cdk-iot-core-certificates-v3.ThingWithCertProps.property.policyDocument"></a>
+
+```typescript
+public readonly policyDocument: PolicyDocument;
+```
+
+- *Type:* aws-cdk-lib.aws_iam.PolicyDocument
+- *Default:* a policy that allows `iot:Connect`, `iot:Publish`, `iot:Subscribe`, `iot:Receive` and thing shadow operations on all resources
+
+The AWS IoT policy to attach to the certificate.
+
+When set, it replaces the default policy, and the policy can be changed later
+without replacing the certificate. Removing it attaches the default policy again.
 
 ---
 

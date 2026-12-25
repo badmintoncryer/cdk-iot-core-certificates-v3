@@ -83,3 +83,37 @@ describe('thingAdaptor.delete', () => {
     await expect(thingAdaptor(iot).delete('t')).rejects.toThrow('policy in use');
   });
 });
+
+describe('default policy replacement', () => {
+  const certArn = 'arn:aws:iot:us-east-1:123456789012:cert/cid';
+
+  test('removeDefaultPolicy detaches and deletes the default policy', async () => {
+    const iot = mockIot();
+    await thingAdaptor(iot).removeDefaultPolicy('t', certArn);
+    expect(iot.detachPrincipalPolicy).toHaveBeenCalledWith({ policyName: 't', principal: certArn });
+    expect(iot.deletePolicy).toHaveBeenCalledWith('t');
+  });
+
+  test('removeDefaultPolicy succeeds when the policy is already gone', async () => {
+    const iot = mockIot({
+      detachPrincipalPolicy: jest.fn().mockRejectedValue(notFound()),
+      deletePolicy: jest.fn().mockRejectedValue(notFound()),
+    });
+    await expect(thingAdaptor(iot).removeDefaultPolicy('t', certArn)).resolves.toBeUndefined();
+  });
+
+  test('restoreDefaultPolicy creates and attaches the default policy', async () => {
+    const iot = mockIot();
+    await thingAdaptor(iot).restoreDefaultPolicy('t', certArn);
+    expect(iot.createPolicy).toHaveBeenCalledWith('t');
+    expect(iot.attachPrincipalPolicy).toHaveBeenCalledWith({ policyName: 't', principal: certArn });
+  });
+
+  test('restoreDefaultPolicy tolerates an existing policy and a deleted certificate', async () => {
+    const iot = mockIot({
+      createPolicy: jest.fn().mockRejectedValue(Object.assign(new Error('exists'), { name: 'ResourceAlreadyExistsException' })),
+      attachPrincipalPolicy: jest.fn().mockRejectedValue(notFound()),
+    });
+    await expect(thingAdaptor(iot).restoreDefaultPolicy('t', certArn)).resolves.toBeUndefined();
+  });
+});

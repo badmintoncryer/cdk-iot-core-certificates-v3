@@ -4,6 +4,9 @@ import { ThingPort } from '../ports/thing';
 const isNotFound = (err: unknown): boolean =>
   (err as { name?: string } | undefined)?.name === 'ResourceNotFoundException';
 
+const isAlreadyExists = (err: unknown): boolean =>
+  (err as { name?: string } | undefined)?.name === 'ResourceAlreadyExistsException';
+
 /**
  * Runs a delete step and treats "already gone" as success,
  * so that a retried or partial delete does not get stuck.
@@ -81,6 +84,27 @@ export const thingAdaptor = (iotAdaptor: IotPort): ThingPort => {
       // Delete the thing once, after all certificates are gone (also when it had none).
       await ignoreNotFound(() => iotAdaptor.deleteThing(thingName), `Thing deleted: ${thingName}`);
       await ignoreNotFound(() => iotAdaptor.deletePolicy(thingName), `Policy deleted: ${thingName}`);
+    },
+    removeDefaultPolicy: async (thingName, certificateArn) => {
+      await ignoreNotFound(
+        () => iotAdaptor.detachPrincipalPolicy({ policyName: thingName, principal: certificateArn }),
+        `Default policy detached from certificate ${certificateArn}`,
+      );
+      await ignoreNotFound(() => iotAdaptor.deletePolicy(thingName), `Default policy deleted: ${thingName}`);
+    },
+    restoreDefaultPolicy: async (thingName, certificateArn) => {
+      try {
+        await iotAdaptor.createPolicy(thingName);
+        console.info(`Default policy created: ${thingName}`);
+      } catch (err) {
+        if (!isAlreadyExists(err)) throw err;
+        console.info(`Default policy already exists: ${thingName}`);
+      }
+      // The certificate is already gone when the whole stack is being deleted.
+      await ignoreNotFound(
+        () => iotAdaptor.attachPrincipalPolicy({ policyName: thingName, principal: certificateArn }),
+        `Default policy attached to certificate ${certificateArn}`,
+      );
     },
   };
 };
