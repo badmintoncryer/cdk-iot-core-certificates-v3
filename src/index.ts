@@ -148,6 +148,9 @@ export class ThingWithCert extends Construct {
       const saveFiles = new cfn.CfnCustomResource(this, 'SaveFiles', {
         serviceToken: onEventHandler.functionArn,
       });
+      // Fail fast instead of waiting an hour if the function ever cannot answer,
+      // for example after a downgrade to a version that does not know this resource.
+      saveFiles.addPropertyOverride('ServiceTimeout', 300);
       saveFiles.addPropertyOverride('Action', 'SaveFiles');
       saveFiles.addPropertyOverride('BucketName', saveFileBucket.bucketName);
       saveFiles.addPropertyOverride('CertKey', `${thingName}/${thingName}.cert.pem`);

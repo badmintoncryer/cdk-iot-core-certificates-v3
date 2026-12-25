@@ -30,7 +30,7 @@
      "Key": "\"testThing/testThing.cert.pem\""
     },
     "flattenResponse": "false",
-    "salt": "1798213856368"
+    "salt": "1798215592234"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"
@@ -406,7 +406,7 @@
      "Key": "\"testThing/testThing.private.key\""
     },
     "flattenResponse": "false",
-    "salt": "1798213856370"
+    "salt": "1798215592237"
    },
    "UpdateReplacePolicy": "Delete",
    "DeletionPolicy": "Delete"

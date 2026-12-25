@@ -12,6 +12,7 @@ test('saveFileBucket writes the files with a custom resource that the function s
   template.resourceCountIs('Custom::CDKBucketDeployment', 0);
   template.hasResourceProperties('AWS::CloudFormation::CustomResource', {
     Action: 'SaveFiles',
+    ServiceTimeout: 300,
     CertKey: 't/t.cert.pem',
     PrivKeyKey: 't/t.private.key',
     ServiceToken: { 'Fn::GetAtt': [stack.getLogicalId(stack.node.findChild('Thing').node.findChild('LambdaFunction').node.defaultChild as any), 'Arn'] },

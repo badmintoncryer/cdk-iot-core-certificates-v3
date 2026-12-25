@@ -468,6 +468,7 @@
       "Arn"
      ]
     },
+    "ServiceTimeout": 300,
     "Action": "SaveFiles",
     "BucketName": {
      "Ref": "SaveFileBucket7DD29263"
