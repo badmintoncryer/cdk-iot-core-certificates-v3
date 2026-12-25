@@ -49,33 +49,6 @@ Changing `thingName` creates a new thing, certificate and policy, and the old on
 
 The custom resource returns its values with `NoEcho`, so the private key is not written to the custom resource logs. As a side effect, `certPem`, `privKey`, `certId` and `thingArn` show as `****` when you put them in a `CfnOutput`; they still work as values for other resources.
 
-If you want to create multiple things and save certificates and private keys to the same bucket, you should not use `saveFileBucket` prop and save them at once by `BucketDeployment` construct.
+Several things can save their files to the same bucket, each under its own `{thingName}/` prefix.
 
-This is because the each `saveFileBucket` prop will share a custom resource for each thing, which will cause the deployment to fail.
-
-```typescript
-import * as s3 from 'aws-cdk-lib/aws-s3';
-import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
-import { ThingWithCert } from 'cdk-iot-core-certificates-v3';
-
-const thingNames = ['Thing1', 'Thing2', 'Thing3'];
-const certBucket = new s3.Bucket(this, "CertBucket");
-const sources: s3deploy.ISource[] = [];
-
-thingNames.forEach((thingName, index) => {
-  const { certPem, privKey } = new ThingWithCert(this, `Thing${index}`, {
-    thingName,
-    saveToParamStore: true,
-  });
-  sources.push(
-    s3deploy.Source.data(`${thingName}/${thingName}.cert.pem`, certPem),
-    s3deploy.Source.data(`${thingName}/${thingName}.private.key`, privKey)
-  );
-});
-
-// Deploy the certificate and private key to the S3 bucket at once
-new s3deploy.BucketDeployment(this, "DeployCerts", {
-  sources,
-  destinationBucket: certBucket,
-});
-```
+The files are written by the construct's own Lambda function, which CloudFormation calls directly, so the private key does not appear in any log. Earlier versions used `BucketDeployment`, whose Lambda function logged the private key. If you used `saveFileBucket` with an earlier version, delete the CloudWatch log group of that function (`/aws/lambda/<stack>-CustomCDKBucketDeployment...`) after upgrading. The files already in the bucket are kept.

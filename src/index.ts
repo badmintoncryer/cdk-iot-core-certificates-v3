@@ -5,7 +5,6 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as s3 from 'aws-cdk-lib/aws-s3';
-import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import { Provider } from 'aws-cdk-lib/custom-resources';
 import { Construct } from 'constructs';
@@ -102,7 +101,7 @@ export class ThingWithCert extends Construct {
       runtime: new lambda.Runtime('nodejs24.x', lambda.RuntimeFamily.NODEJS),
       code: lambda.Code.fromAsset(join(__dirname, '../lambda/build')),
       handler: 'index.handler',
-      timeout: Duration.seconds(10),
+      timeout: Duration.seconds(30),
       role,
       logRetention: logs.RetentionDays.ONE_DAY,
     });
@@ -142,13 +141,20 @@ export class ThingWithCert extends Construct {
     this.privKey = lambdaCustomResource.getAtt('privKey').toString();
 
     if (saveFileBucket) {
-      new s3deploy.BucketDeployment(this, 'SaveFile', {
-        sources: [
-          s3deploy.Source.data(`${thingName}/${thingName}.cert.pem`, this.certPem),
-          s3deploy.Source.data(`${thingName}/${thingName}.private.key`, this.privKey),
-        ],
-        destinationBucket: saveFileBucket,
+      const grant = saveFileBucket.grantPut(role, `${thingName}/*`);
+
+      // CloudFormation invokes the function directly instead of through the provider framework,
+      // because the framework logs the request properties, which hold the private key.
+      const saveFiles = new cfn.CfnCustomResource(this, 'SaveFiles', {
+        serviceToken: onEventHandler.functionArn,
       });
+      saveFiles.addPropertyOverride('Action', 'SaveFiles');
+      saveFiles.addPropertyOverride('BucketName', saveFileBucket.bucketName);
+      saveFiles.addPropertyOverride('CertKey', `${thingName}/${thingName}.cert.pem`);
+      saveFiles.addPropertyOverride('PrivKeyKey', `${thingName}/${thingName}.private.key`);
+      saveFiles.addPropertyOverride('CertPem', this.certPem);
+      saveFiles.addPropertyOverride('PrivKey', this.privKey);
+      grant.applyBefore(saveFiles);
     }
   }
 }

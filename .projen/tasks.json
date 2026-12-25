@@ -396,7 +396,7 @@
             "--peer",
             "--no-deprecated",
             "--dep=dev,prod,peer,optional",
-            "--filter=@aws-sdk/client-iot,@types/aws-lambda,@types/jest,@types/node,eslint-import-resolver-typescript,eslint-plugin-import,jest,jsii-diff,jsii-pacmak,projen,ts-jest,ts-node,typescript"
+            "--filter=@aws-sdk/client-iot,@aws-sdk/client-s3,@types/aws-lambda,@types/jest,@types/node,eslint-import-resolver-typescript,eslint-plugin-import,jest,jsii-diff,jsii-pacmak,projen,ts-jest,ts-node,typescript"
           ]
         },
         {
@@ -409,6 +409,7 @@
             "@aws-cdk/integ-runner",
             "@aws-cdk/integ-tests-alpha",
             "@aws-sdk/client-iot",
+            "@aws-sdk/client-s3",
             "@stylistic/eslint-plugin",
             "@types/aws-lambda",
             "@types/jest",

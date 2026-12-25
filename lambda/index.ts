@@ -1,9 +1,11 @@
 import { IoT } from '@aws-sdk/client-iot';
+import { S3 } from '@aws-sdk/client-s3';
 import {
   CloudFormationCustomResourceEvent as Event,
 } from 'aws-lambda';
 import { iotAdaptor } from './adapters/iot';
 import { thingAdaptor } from './adapters/thing';
+import { saveFiles, sendResponse } from './save-files';
 
 const thingHandler = thingAdaptor(iotAdaptor(new IoT()));
 
@@ -38,7 +40,19 @@ const createThing = async (thingName: string): Promise<OnEventResponse> => {
   };
 };
 
-export const handler = async (event: Event): Promise<OnEventResponse> => {
+const s3 = new S3();
+
+export const handler = async (event: Event): Promise<OnEventResponse | void> => {
+  if (event.ResourceProperties.Action === 'SaveFiles') {
+    // Invoked directly by CloudFormation; the response goes to the pre-signed URL.
+    return saveFiles(event, {
+      putObject: async (bucket, key, body) => {
+        await s3.putObject({ Bucket: bucket, Key: key, Body: body });
+      },
+      sendResponse,
+    });
+  }
+
   const thingName: string = event.ResourceProperties.ThingName;
 
   switch (event.RequestType) {
