@@ -1,7 +1,9 @@
 const create = jest.fn();
 const del = jest.fn();
+const removeDefaultPolicy = jest.fn();
+const restoreDefaultPolicy = jest.fn();
 jest.mock('../lambda/adapters/thing', () => ({
-  thingAdaptor: () => ({ create, delete: del }),
+  thingAdaptor: () => ({ create, delete: del, removeDefaultPolicy, restoreDefaultPolicy }),
 }));
 
 import { CloudFormationCustomResourceEvent } from 'aws-lambda';
@@ -20,6 +22,9 @@ beforeEach(() => {
   jest.spyOn(console, 'info').mockImplementation(() => {});
   create.mockResolvedValue({ thingArn: 'arn:thing/t', certId: 'cid', certPem: 'pem', privKey: 'key' });
   del.mockResolvedValue(undefined);
+  removeDefaultPolicy.mockResolvedValue(undefined);
+  restoreDefaultPolicy.mockResolvedValue(undefined);
+  jest.clearAllMocks();
 });
 
 test('create returns the values with NoEcho so the private key is redacted', async () => {
@@ -61,4 +66,35 @@ test('errors are thrown so CloudFormation sees the failure', async () => {
   create.mockRejectedValue(new Error('boom'));
   const event = { ...base, RequestType: 'Create', ResourceProperties: { ServiceToken: 'token', ThingName: 't' } };
   await expect(handler(event as CloudFormationCustomResourceEvent)).rejects.toThrow('boom');
+});
+
+describe('RemoveDefaultPolicy resource', () => {
+  const props = { ServiceToken: 'token', Action: 'RemoveDefaultPolicy', ThingName: 't', CertificateArn: 'arn:cert/cid' };
+
+  test('create removes the default policy', async () => {
+    const event = { ...base, RequestType: 'Create', ResourceProperties: props };
+    const res = await handler(event as CloudFormationCustomResourceEvent);
+    expect(removeDefaultPolicy).toHaveBeenCalledWith('t', 'arn:cert/cid');
+    expect(create).not.toHaveBeenCalled();
+    expect(res.PhysicalResourceId).toBe('Thing-request');
+  });
+
+  test('update keeps the physical ID and removes the default policy of the new thing', async () => {
+    const event = {
+      ...base,
+      RequestType: 'Update',
+      PhysicalResourceId: 'Thing-old',
+      ResourceProperties: { ...props, ThingName: 'n', CertificateArn: 'arn:cert/new' },
+      OldResourceProperties: props,
+    };
+    await expect(handler(event as CloudFormationCustomResourceEvent)).resolves.toEqual({ PhysicalResourceId: 'Thing-old' });
+    expect(removeDefaultPolicy).toHaveBeenCalledWith('n', 'arn:cert/new');
+  });
+
+  test('delete restores the default policy', async () => {
+    const event = { ...base, RequestType: 'Delete', PhysicalResourceId: 'Thing-old', ResourceProperties: props };
+    await handler(event as CloudFormationCustomResourceEvent);
+    expect(restoreDefaultPolicy).toHaveBeenCalledWith('t', 'arn:cert/cid');
+    expect(del).not.toHaveBeenCalled();
+  });
 });
