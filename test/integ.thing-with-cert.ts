@@ -1,5 +1,6 @@
 import { IntegTest } from '@aws-cdk/integ-tests-alpha';
 import { App, CfnOutput, Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
+import * as iam from 'aws-cdk-lib/aws-iam';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import { ThingWithCert } from '../src';
 
@@ -18,6 +19,28 @@ const thingWithCert = new ThingWithCert(stack, 'ThingWithCert', {
   saveToParamStore: true,
   paramPrefix: 'test',
   saveFileBucket,
+});
+
+// A thing whose certificate gets a policy scoped to its own client ID and topics.
+const thingNameVariable = '${iot:Connection.Thing.ThingName}';
+new ThingWithCert(stack, 'ThingWithPolicy', {
+  thingName: 'testThingWithPolicy',
+  policyDocument: new iam.PolicyDocument({
+    statements: [
+      new iam.PolicyStatement({
+        actions: ['iot:Connect'],
+        resources: [stack.formatArn({ service: 'iot', resource: 'client', resourceName: thingNameVariable })],
+      }),
+      new iam.PolicyStatement({
+        actions: ['iot:Publish', 'iot:Receive'],
+        resources: [stack.formatArn({ service: 'iot', resource: 'topic', resourceName: `things/${thingNameVariable}/*` })],
+      }),
+      new iam.PolicyStatement({
+        actions: ['iot:Subscribe'],
+        resources: [stack.formatArn({ service: 'iot', resource: 'topicfilter', resourceName: `things/${thingNameVariable}/*` })],
+      }),
+    ],
+  }),
 });
 
 new CfnOutput(stack, 'ThingArn', {

@@ -18,7 +18,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/abaec7ece05b657c42d1522558f5875736d10c4049480c26b8767cfa66ea1d1c.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/c18bd352c31a1ea87fc398fb71ee519bfe3c4a47af7e119226884ad6ab49888f.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
@@ -160,6 +160,78 @@
             "data": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A"
           }
         ],
+        "/ThingWithCertIntegTestStack/ThingWithPolicy/LambdaExecutionRole/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ThingWithPolicyLambdaExecutionRoleC8BBC3F6"
+          }
+        ],
+        "/ThingWithCertIntegTestStack/ThingWithPolicy/LambdaExecutionRole/DefaultPolicy/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ThingWithPolicyLambdaExecutionRoleDefaultPolicy3A2E9DAB"
+          }
+        ],
+        "/ThingWithCertIntegTestStack/ThingWithPolicy/LambdaFunction/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ThingWithPolicyLambdaFunction4C76BC0A"
+          }
+        ],
+        "/ThingWithCertIntegTestStack/ThingWithPolicy/LambdaFunction/LogRetention/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ThingWithPolicyLambdaFunctionLogRetentionF6CABBFB"
+          }
+        ],
+        "/ThingWithCertIntegTestStack/ThingWithPolicy/lambdaProvider/framework-onEvent/ServiceRole/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ThingWithPolicylambdaProviderframeworkonEventServiceRoleDF19B2F1"
+          }
+        ],
+        "/ThingWithCertIntegTestStack/ThingWithPolicy/lambdaProvider/framework-onEvent/ServiceRole/DefaultPolicy/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ThingWithPolicylambdaProviderframeworkonEventServiceRoleDefaultPolicy2E5F0523"
+          }
+        ],
+        "/ThingWithCertIntegTestStack/ThingWithPolicy/lambdaProvider/framework-onEvent/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ThingWithPolicylambdaProviderframeworkonEvent78DF2B4C"
+          }
+        ],
+        "/ThingWithCertIntegTestStack/ThingWithPolicy/lambdaProvider/framework-onEvent/LogRetention/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ThingWithPolicylambdaProviderframeworkonEventLogRetentionEB9DA36F"
+          }
+        ],
+        "/ThingWithCertIntegTestStack/ThingWithPolicy/lambdaCustomResource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ThingWithPolicylambdaCustomResourceED6DFD99"
+          }
+        ],
+        "/ThingWithCertIntegTestStack/ThingWithPolicy/DevicePolicy": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ThingWithPolicyDevicePolicy071D1994"
+          }
+        ],
+        "/ThingWithCertIntegTestStack/ThingWithPolicy/DevicePolicyAttachment": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ThingWithPolicyDevicePolicyAttachment20073AE3"
+          }
+        ],
+        "/ThingWithCertIntegTestStack/ThingWithPolicy/RemoveDefaultPolicy": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ThingWithPolicyRemoveDefaultPolicy8AD4CA66"
+          }
+        ],
         "/ThingWithCertIntegTestStack/ThingArn": [
           {
             "type": "aws:cdk:logicalId",
@@ -189,6 +261,51 @@
             "type": "aws:cdk:logicalId",
             "data": "CheckBootstrapVersion"
           }
+        ],
+        "ThingWithCertSaveFileAwsCliLayerF51A8B97": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ThingWithCertSaveFileAwsCliLayerF51A8B97",
+            "trace": [
+              "!!DESTRUCTIVE_CHANGES: WILL_DESTROY"
+            ]
+          }
+        ],
+        "ThingWithCertSaveFileCustomResource414DB526": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ThingWithCertSaveFileCustomResource414DB526",
+            "trace": [
+              "!!DESTRUCTIVE_CHANGES: WILL_DESTROY"
+            ]
+          }
+        ],
+        "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265",
+            "trace": [
+              "!!DESTRUCTIVE_CHANGES: WILL_DESTROY"
+            ]
+          }
+        ],
+        "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRoleDefaultPolicy88902FDF": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRoleDefaultPolicy88902FDF",
+            "trace": [
+              "!!DESTRUCTIVE_CHANGES: WILL_DESTROY"
+            ]
+          }
+        ],
+        "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536",
+            "trace": [
+              "!!DESTRUCTIVE_CHANGES: WILL_DESTROY"
+            ]
+          }
         ]
       },
       "displayName": "ThingWithCertIntegTestStack"
@@ -210,7 +327,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/eebf8b07eca1c92839bc6d748df9b42ac70838574cbf4f580f5d86e3b6fae2d9.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/d171a32d1bf0f207e8144ca0059e0770c155abd555d258c8efa08232991e146e.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [

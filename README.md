@@ -52,3 +52,40 @@ The custom resource returns its values with `NoEcho`, so the private key is not 
 Several things can save their files to the same bucket, each under its own `{thingName}/` prefix.
 
 The files are written by the construct's own Lambda function, which CloudFormation calls directly, so the private key does not appear in any log. Earlier versions used `BucketDeployment`, whose Lambda function logged the private key. If you used `saveFileBucket` with an earlier version, delete the CloudWatch log group of that function (`/aws/lambda/<stack>-CustomCDKBucketDeployment...`) after upgrading. The files already in the bucket are kept.
+
+### Restricting the device policy
+
+By default, the certificate gets an AWS IoT policy that allows connecting with any client ID and publishing, subscribing and receiving on any topic. To restrict it, pass `policyDocument`. The construct then attaches your policy to the certificate and removes the default one. You can change the policy later without replacing the certificate, and removing `policyDocument` attaches the default policy again.
+
+The following policy lets a device connect only with its thing name as the client ID, and use only topics under `things/<thing name>/`.
+
+```typescript
+import { Stack } from 'aws-cdk-lib';
+import * as iam from 'aws-cdk-lib/aws-iam';
+import { ThingWithCert } from 'cdk-iot-core-certificates-v3';
+
+const stack = Stack.of(this);
+const thingName = '${iot:Connection.Thing.ThingName}';
+
+new ThingWithCert(this, 'MyThing', {
+  thingName: 'MyThing',
+  policyDocument: new iam.PolicyDocument({
+    statements: [
+      new iam.PolicyStatement({
+        actions: ['iot:Connect'],
+        resources: [stack.formatArn({ service: 'iot', resource: 'client', resourceName: thingName })],
+      }),
+      new iam.PolicyStatement({
+        actions: ['iot:Publish', 'iot:Receive'],
+        resources: [stack.formatArn({ service: 'iot', resource: 'topic', resourceName: `things/${thingName}/*` })],
+      }),
+      new iam.PolicyStatement({
+        actions: ['iot:Subscribe'],
+        resources: [stack.formatArn({ service: 'iot', resource: 'topicfilter', resourceName: `things/${thingName}/*` })],
+      }),
+    ],
+  }),
+});
+```
+
+`${iot:Connection.Thing.ThingName}` is an AWS IoT policy variable. It resolves only when the device connects with its thing name as the client ID.
