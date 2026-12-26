@@ -76,7 +76,7 @@ describe('RemoveDefaultPolicy resource', () => {
     const res = await handler(event as CloudFormationCustomResourceEvent);
     expect(removeDefaultPolicy).toHaveBeenCalledWith('t', 'arn:cert/cid');
     expect(create).not.toHaveBeenCalled();
-    expect(res.PhysicalResourceId).toBe('Thing-request');
+    expect(res).toEqual({ PhysicalResourceId: 'Thing-request' });
   });
 
   test('update keeps the physical ID and removes the default policy of the new thing', async () => {

@@ -20,6 +20,7 @@ const project = new awscdk.AwsCdkConstructLibrary({
   devDeps: [
     // Used only by the Lambda handler unit tests; the handler is bundled separately under lambda/.
     '@aws-sdk/client-iot',
+    '@aws-sdk/client-s3',
     '@types/aws-lambda',
     '@aws-cdk/integ-runner@2.150.0-alpha.0',
     '@aws-cdk/integ-tests-alpha@2.150.0-alpha.0',
